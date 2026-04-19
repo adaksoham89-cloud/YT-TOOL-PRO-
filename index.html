@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YT Tool Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&family=Righteous&display=swap" rel="stylesheet">
+
+<style>
+  /* --- BASE STYLES --- */
+  body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #09090e, #161625, #0a0a14);
+    color: #ffffff;
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    width: 600px; height: 600px;
+    background: #ff0000; filter: blur(250px);
+    top: -200px; left: -200px; opacity: 0.12; z-index: -1;
+  }
+
+  /* Splash Screen */
+  .splash-screen {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: #0a0a14;
+    display: flex; justify-content: center; align-items: center;
+    z-index: 9999;
+    animation: fadeOutSplash 2.5s forwards;
+    pointer-events: none;
+  }
+  .splash-content { text-align: center; animation: scaleIn 2s ease-in-out; }
+  .yt-svg { width: 80px; height: auto; filter: drop-shadow(0 0 15px rgba(255, 0, 0, 0.6)); }
+  .splash-text { font-family: 'Righteous', cursive; color: #ffffff; font-size: 28px; margin-top: 15px; }
+
+  @keyframes scaleIn { 0% { transform: scale(0.8); opacity: 0; } 50% { opacity: 1; } 100% { transform: scale(0.9); opacity: 0; } }
+  @keyframes fadeOutSplash { 0%, 80% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+
+  .header { text-align: center; font-size: 32px; padding: 20px; font-family: 'Righteous', cursive; display: flex; justify-content: center; align-items: center; gap: 15px; animation: fadeIn 1s ease 2.2s backwards; }
+
+  /* Premium Glass Container */
+  .container {
+    max-width: 650px; margin: 10px auto 40px auto; padding: 30px; border-radius: 24px;
+    backdrop-filter: blur(30px); background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.5), inset 0 1px 1px rgba(255, 255, 255, 0.1);
+    animation: slideUp 1s ease 2.5s backwards;
+  }
+
+  input { width: 100%; padding: 18px; border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; margin-top: 10px; outline: none; background: rgba(0,0,0,0.6); color: white; box-sizing: border-box; }
+  input:focus { border-color: #ff0000; box-shadow: 0 0 15px rgba(255,0,0,0.3); }
+
+  button { width: 100%; padding: 18px; margin-top: 15px; border: none; border-radius: 14px; background: linear-gradient(90deg, #d30000, #ff0000); color: white; font-weight: 600; cursor: pointer; transition: 0.3s; }
+  button:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(255,0,0,0.5); }
+
+  /* Gemini Loader - FIXED: Blue gradient with glass effect */
+  .loading-box { display: flex; flex-direction: column; align-items: center; gap: 15px; padding: 30px; }
+  .loading-gemini {
+    width: 44px; height: 44px; 
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    box-shadow: 0 4px 15px rgba(0, 242, 254, 0.4), inset 0 2px 4px rgba(255,255,255,0.5);
+    backdrop-filter: blur(10px);
+    clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+    animation: spinPulse 1.2s infinite ease-in-out;
+  }
+  @keyframes spinPulse { 
+    0% { transform: scale(0.8) rotate(0deg); } 
+    50% { transform: scale(1.1) rotate(180deg); filter: drop-shadow(0 0 15px rgba(0, 242, 254, 0.6)); } 
+    100% { transform: scale(0.8) rotate(360deg); } 
+  }
+
+  /* Info Box */
+  .info-box { background: rgba(255, 255, 255, 0.04); backdrop-filter: blur(10px); padding: 20px; border-radius: 16px; margin-top: 20px; border: 1px solid rgba(255,255,255,0.06); box-shadow: inset 0 1px 1px rgba(255,255,255,0.05); }
+  .info-box h4 { margin: 0 0 12px 0; color: #ff4d4d; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 8px; }
+
+  /* Copy Button Style - FIXED: Smaller and aesthetic */
+  .copy-btn {
+    background: rgba(255, 255, 255, 0.05);
+    color: #a0a0b0;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-family: 'Poppins', sans-serif;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  .copy-btn:hover { 
+    background: rgba(255, 255, 255, 0.15); 
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.3); 
+  }
+
+  /* Result Buttons */
+  .btn-half { width: 48%; padding: 14px; font-size: 14px; margin-top: 15px; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.1); display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .btn-half svg { width: 18px; height: 18px; fill: white; }
+
+  /* Tags style */
+  .tag-badge { display: inline-block; background: rgba(255,255,255,0.05); color: #d1d5db; padding: 5px 10px; border-radius: 6px; font-size: 12px; margin: 3px; border: 1px solid rgba(255,255,255,0.05); }
+
+  /* Bottom Guide */
+  .large-guide { margin-top: 40px; background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.05); padding: 25px; border-radius: 20px; }
+  
+  /* Footer & QR */
+  .guide-footer { display: flex; flex-direction: column; align-items: center; gap: 20px; padding-top: 20px; }
+  .qr-code { width: 180px; height: auto; border-radius: 15px; border: 2px solid rgba(255,255,255,0.1); box-shadow: 0 0 20px rgba(0,0,0,0.3); }
+
+  /* Glass Social Icons */
+  .social-icons-glass {
+    display: flex;
+    gap: 15px;
+    padding: 10px 20px;
+    border-radius: 50px;
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: inset 0 1px 1px rgba(255,255,255,0.1);
+  }
+  .social-icons-glass svg {
+    width: 24px;
+    height: 24px;
+    fill: #d1d5db;
+    transition: 0.3s;
+    cursor: pointer;
+  }
+  .social-icons-glass svg:hover { fill: #ffffff; transform: scale(1.1); }
+  .icon-yt:hover { fill: #ff0000 !important; }
+  .icon-fb:hover { fill: #1877f2 !important; }
+  .icon-tw:hover { fill: #1da1f2 !important; }
+
+  /* Glass Download Modal */
+  .download-modal {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(15px);
+    z-index: 10000;
+    display: flex; justify-content: center; align-items: center;
+    opacity: 0; visibility: hidden;
+    transition: 0.3s;
+  }
+  .download-modal.active { opacity: 1; visibility: visible; }
+  .modal-content {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 30px;
+    border-radius: 24px;
+    text-align: center;
+    max-width: 90%;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+  }
+  .modal-content img { max-width: 100%; border-radius: 14px; margin-bottom: 20px; border: 1px solid rgba(255,255,255,0.1); }
+  .close-modal { position: absolute; top: 20px; right: 20px; font-size: 30px; color: white; cursor: pointer; background: none; border: none; padding: 0; width: auto; margin: 0; }
+
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+
+<div class="splash-screen">
+  <div class="splash-content">
+    <svg class="yt-svg" viewBox="0 0 24 24"><path fill="#FF0000" d="M21.582,6.186c-0.23-0.86-0.908-1.538-1.768-1.768C18.254,4,12,4,12,4S5.746,4,4.186,4.418c-0.86,0.23-1.538,0.908-1.768,1.768C2,7.746,2,12,2,12s0,4.254,0.418,5.814c0.23,0.86,0.908,1.538,1.768,1.768C5.746,20,12,20,12,20s6.254,0,7.814-0.418c0.86-0.23,1.538-0.908,1.768-1.768C22,16.254,22,12,22,12S22,7.746,21.582,6.186z"/><polygon fill="#FFFFFF" points="10,15.464 16,12 10,8.536"/></svg>
+    <div class="splash-text">YT TOOL PRO</div>
+  </div>
+</div>
+
+<div id="downloadModal" class="download-modal">
+  <button class="close-modal" onclick="closeModal()">&times;</button>
+  <div class="modal-content">
+    <h3 style="margin-top:0; color:#ff4d4d;">Preparing Download...</h3>
+    <img id="modalImage" src="" alt="Thumbnail Preview">
+    <p style="color:#d1d5db; font-size:14px;">Your high-quality thumbnail is ready. If download doesn't start automatically, click below.</p>
+    <button id="finalDownloadBtn">Download Now</button>
+  </div>
+</div>
+
+<div class="header">YT TOOL PRO</div>
+
+<div class="container">
+  <input id="url" placeholder="Paste YouTube URL Here...">
+  <button onclick="getData()">Analyze Video</button>
+  <div id="result"></div>
+
+  <div class="large-guide">
+    <h3 style="color: #ff4d4d; margin-top: 0;">📖 How to Use</h3>
+    <ol style="color: #d1d5db; line-height: 1.8;">
+      <li>Open your favorite video on YouTube.</li>
+      <li>Click the <b>Share</b> button and <b>Copy Link</b>.</li>
+      <li>Paste the link above and click <b>Analyze Video</b>.</li>
+    </ol>
+    <div class="guide-footer">
+      <img src="50793.png" alt="Instagram QR" class="qr-code">
+      
+      <div class="social-icons-glass">
+        <svg class="icon-tw" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        <svg class="icon-yt" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+        <svg class="icon-fb" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Yahan apni API Key zaroor dalein
+const API_KEY = "AIzaSyCn9lMSpRz82LPrmQcYhZdmdDagqR-Np0A"; 
+
+const categories = {"1":"Film & Animation","10":"Music","17":"Sports","20":"Gaming","22":"People & Blogs","24":"Entertainment","27":"Education","28":"Science & Tech"};
+
+// Copy Text Logic
+function copyText(text, btnElement) {
+  navigator.clipboard.writeText(text).then(() => {
+    const originalText = btnElement.innerText;
+    btnElement.innerText = "COPIED!";
+    btnElement.style.background = "#10b981"; // Green background on success
+    btnElement.style.color = "#ffffff";
+    setTimeout(() => {
+      btnElement.innerText = originalText;
+      btnElement.style.background = ""; // Reset background
+      btnElement.style.color = ""; // Reset color
+    }, 2000);
+  }).catch(() => {
+    alert("Failed to copy text.");
+  });
+}
+
+// New Reliable Download Image Logic with Modal and CORS Proxy
+async function startDownload(imageSrc) {
+  const modal = document.getElementById('downloadModal');
+  const modalImg = document.getElementById('modalImage');
+  const finalBtn = document.getElementById('finalDownloadBtn');
+  
+  // Setup Modal
+  modalImg.src = imageSrc;
+  modal.classList.add('active');
+  
+  // Define the download function
+  const performDownload = async () => {
+    finalBtn.innerText = "Downloading...";
+    finalBtn.style.opacity = "0.7";
+    finalBtn.disabled = true;
+
+    try {
+      // FIXED: Using corsproxy.io to bypass browser CORS blocks
+      const proxyUrl = 'https://corsproxy.io/?' + encodeURIComponent(imageSrc);
+      const response = await fetch(proxyUrl);
+      
+      if (!response.ok) throw new Error('Network response was not ok');
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'YT_Thumbnail_HD.jpg';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url); // Clean up
+      
+      finalBtn.innerText = "Download Started!";
+      finalBtn.style.background = "#10b981";
+    } catch (error) {
+      console.error('Download failed:', error);
+      // Fallback: Open in new tab if blob download fails
+      window.open(imageSrc, '_blank');
+      finalBtn.innerText = "Opened in New Tab";
+    } finally {
+      // Reset button after a delay
+      setTimeout(() => {
+        finalBtn.innerText = "Download Now";
+        finalBtn.style.opacity = "1";
+        finalBtn.style.background = "";
+        finalBtn.disabled = false;
+      }, 3000);
+    }
+  };
+
+  // Attach download logic to the final button
+  finalDownloadBtn.onclick = performDownload;
+
+  // Auto-start download after a small delay for better UX
+  setTimeout(performDownload, 1000);
+}
+
+function closeModal() {
+  document.getElementById('downloadModal').classList.remove('active');
+}
+
+async function getData(){
+  let url = document.getElementById("url").value;
+  // Regex 
+  let id = url.match(/(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/|youtube\.com\/shorts\/)([^"&?\/\s]{11})/)?.[1];
+  let resultDiv = document.getElementById("result");
+  
+  if(!id) { resultDiv.innerHTML="<p style='color:#ff4d4d; text-align:center;'>❌ Invalid URL</p>"; return; }
+  
+  resultDiv.innerHTML=`<div class="loading-box"><div class="loading-gemini"></div><p>Analyzing...</p></div>`;
+  
+  try {
+    // API Call
+    let res = await fetch(`https://www.googleapis.com/youtube/v3/videos?part=snippet&id=${id}&key=${API_KEY}`);
+    let data = await res.json();
+    
+    if (!data.items || data.items.length === 0) { throw new Error('Video not found'); }
+    
+    let v = data.items[0].snippet;
+    let thumb = v.thumbnails.maxres?.url || v.thumbnails.high.url;
+    
+    // Process Tags
+    let tagsText = v.tags ? v.tags.join(", ") : "No tags found";
+    let tagsHtml = v.tags ? v.tags.map(tag => `<span class="tag-badge">${tag}</span>`).join("") : '<span class="tag-badge">No tags</span>';
+
+    // Escape quotes for copy function
+    let safeTitle = v.title.replace(/'/g, "\\'");
+    let safeDesc = v.description.replace(/'/g, "\\'").replace(/\n/g, " ");
+
+    resultDiv.innerHTML = `
+      <div class="result" style="animation: slideUp 0.5s ease;">
+        <img src="${thumb}" style="width:100%; border-radius:14px; margin-top:20px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.1);">
+        
+        <div style="display:flex; justify-content:space-between;">
+          <button class="btn-half" onclick="window.open('${thumb}', '_blank')">
+            <svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+            View HD
+          </button>
+          <button class="btn-half" onclick="startDownload('${thumb}')">
+            <svg viewBox="0 0 24 24"><path d="M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z"/></svg>
+            Download
+          </button>
+        </div>
+
+        <div class="info-box">
+          <h4>Title <button class="copy-btn" onclick="copyText('${safeTitle}', this)">Copy</button></h4>
+          <p><b>${v.title}</b></p>
+          <p style="color:#aaaaaa; font-size:12px; margin-top:10px;">👤 Channel: ${v.channelTitle}</p>
+        </div>
+        
+        <div class="info-box" style="display:flex; justify-content:space-between; align-items:center;">
+          <h4 style="margin:0; border:none; padding:0;">Category</h4>
+          <span style="background:#ff0000; padding:4px 12px; border-radius:20px; font-size:12px; font-weight:bold;">${categories[v.categoryId] || 'Video'}</span>
+        </div>
+
+        <div class="info-box">
+          <h4>Tags <button class="copy-btn" onclick="copyText('${tagsText.replace(/'/g, "\\'")}', this)">Copy</button></h4>
+          <div style="margin-top:10px;">${tagsHtml}</div>
+        </div>
+
+        <div class="info-box">
+          <h4>Description <button class="copy-btn" onclick="copyText('${safeDesc}', this)">Copy</button></h4>
+          <div style="max-height:150px; overflow-y:auto; padding-right:5px; font-size:13px; color:#d1d5db; line-height:1.6;">
+            ${v.description.replace(/\n/g, '<br>')}
+          </div>
+        </div>
+      </div>`;
+  } catch (error) { resultDiv.innerHTML=`<p style='color:#ff4d4d; text-align:center;'>❌ ${error.message}. Check your API Key.</p>`; }
+}
+</script>
+</body>
+</html>
